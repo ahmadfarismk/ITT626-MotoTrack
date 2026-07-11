@@ -133,10 +133,6 @@ disabled), but to enable real notifications:
 2. Fill in your Gmail App Password and Telegram bot token.
 3. Restart the server.
 
-📖 **Full step-by-step setup is in [`NOTIFICATIONS_SETUP.md`](NOTIFICATIONS_SETUP.md).**
-
-> ⚠️ **Never commit your `.env` file** — it contains secrets and is already excluded
-> by `.gitignore`.
 
 ---
 
