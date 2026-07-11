@@ -1,0 +1,19 @@
+# ─── Secrets — NEVER commit ───────────────────────────────
+.env
+
+# ─── Dependencies (reinstalled with `npm install`) ────────
+node_modules/
+
+# ─── SQLite database (auto-created from seed on first run) ─
+database/*.db
+database/*.db-shm
+database/*.db-wal
+
+# ─── Claude Code local settings ───────────────────────────
+.claude/
+
+# ─── OS / editor cruft ────────────────────────────────────
+.DS_Store
+Thumbs.db
+*.log
+npm-debug.log*
