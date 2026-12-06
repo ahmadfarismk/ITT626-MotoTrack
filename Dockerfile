@@ -9,7 +9,12 @@ WORKDIR /app
 
 # Install deps first so this layer is cached when only source changes.
 COPY package.json package-lock.json ./
-RUN npm ci --omit=dev && npm cache clean --force
+# Then remove the package managers: the app runs with plain `node`, and npm's
+# own bundled deps (e.g. tar) were the only HIGH CVEs Trivy found in the image.
+RUN npm ci --omit=dev && npm cache clean --force \
+ && rm -rf /usr/local/lib/node_modules/npm /usr/local/lib/node_modules/corepack \
+           /usr/local/bin/npm /usr/local/bin/npx /usr/local/bin/corepack \
+           /opt/yarn-* /usr/local/bin/yarn /usr/local/bin/yarnpkg
 
 COPY . .
 
