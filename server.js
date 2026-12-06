@@ -25,11 +25,22 @@ app.use(cors({ origin: true, credentials: true }));
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 app.use(session({
-  secret: 'mototrack-secret-key-itt626-2026',
+  // Real deployments must set SESSION_SECRET; the fallback is for local dev only.
+  secret: process.env.SESSION_SECRET || 'mototrack-dev-only-secret',
   resave: false,
   saveUninitialized: false,
   cookie: { secure: false, maxAge: 24 * 60 * 60 * 1000 } // 24 hours
 }));
+
+// ─── Health Check (used by Docker HEALTHCHECK and CI) ─────────
+app.get('/healthz', (req, res) => {
+  try {
+    db.prepare('SELECT 1').get();
+    res.json({ status: 'ok', uptime: Math.round(process.uptime()) });
+  } catch (err) {
+    res.status(503).json({ status: 'error', error: 'database unavailable' });
+  }
+});
 
 // ─── Static Files ─────────────────────────────────────────────
 app.use(express.static(path.join(__dirname, 'public')));

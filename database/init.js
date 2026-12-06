@@ -2,7 +2,8 @@ const { DatabaseSync } = require('node:sqlite');
 const bcrypt = require('bcryptjs');
 const path = require('path');
 
-const DB_PATH = path.join(__dirname, 'mototrack.db');
+// DB_PATH lets Docker keep the database on a mounted volume.
+const DB_PATH = process.env.DB_PATH || path.join(__dirname, 'mototrack.db');
 
 function initDatabase() {
   const db = new DatabaseSync(DB_PATH);

@@ -1,0 +1,17 @@
+services:
+  mototrack:
+    build: .
+    image: ghcr.io/ahmadfarismk/itt626-mototrack:latest
+    ports:
+      - "3000:3000"
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      SESSION_SECRET: ${SESSION_SECRET:?set SESSION_SECRET in your shell or .env}
+    volumes:
+      - mototrack-data:/app/data
+    restart: unless-stopped
+
+volumes:
+  mototrack-data:
