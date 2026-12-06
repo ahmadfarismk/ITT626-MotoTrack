@@ -1,5 +1,7 @@
 # 🏍️ MotoTrack — Smart Motorcycle Maintenance Tracker
 
+[![CI/CD](https://github.com/ahmadfarismk/ITT626-MotoTrack/actions/workflows/ci.yml/badge.svg)](https://github.com/ahmadfarismk/ITT626-MotoTrack/actions/workflows/ci.yml)
+
 A web application that helps motorcycle riders track maintenance schedules, book
 service appointments, and get reminders — while mechanics manage jobs and admins
 oversee the whole system.
@@ -15,6 +17,46 @@ with **email + Telegram** push notifications.
   appointments, and receive **email + Telegram reminders**.
 - **Mechanics** view assigned jobs, update their status, and submit service logs.
 - **Admins** approve mechanics, manage users, and view system reports.
+
+---
+
+## DevOps: container and CI/CD pipeline
+
+Every push runs a DevSecOps pipeline in GitHub Actions
+([`.github/workflows/ci.yml`](.github/workflows/ci.yml)):
+
+```
+push ─► npm ci ─► npm audit ─► smoke test ─► docker build ─► container health check ─► Trivy scan ─► push to GHCR
+         (fail on high/critical deps)        (boots the real server)   (HEALTHCHECK must report healthy)  (fail on fixable high/critical CVEs)   (main branch only)
+```
+
+| Piece | What it does |
+|---|---|
+| `Dockerfile` | `node:24-alpine`, production deps only, runs as the non-root `node` user, `HEALTHCHECK` on `/healthz` |
+| `docker-compose.yml` | One-command run with the SQLite database on a named volume so data survives restarts |
+| `GET /healthz` | Returns `{"status":"ok"}` after a real database query, or 503 if the database is down |
+| `test/smoke.js` | Boots the server on a throwaway database and checks health, JSON 404s, auth on admin APIs and the home page |
+| Secrets | `SESSION_SECRET` and SMTP/Telegram credentials come from environment variables, never from the image |
+
+**Security fixes the pipeline found:** the first `npm audit` run flagged 4 vulnerable
+dependencies (1 critical in `proxy-addr`, high in `body-parser` and `nodemailer`). They
+were fixed by updating the lockfile and upgrading `nodemailer` to v10. The hardcoded
+session secret was also moved to an environment variable.
+
+### Run with Docker
+
+```bash
+export SESSION_SECRET=$(openssl rand -hex 32)   # or put it in .env
+docker compose up -d
+curl http://localhost:3000/healthz
+```
+
+Or pull the image the pipeline publishes:
+
+```bash
+docker run -d -p 3000:3000 -e SESSION_SECRET=change-me \
+  -v mototrack-data:/app/data ghcr.io/ahmadfarismk/itt626-mototrack:latest
+```
 
 ---
 
