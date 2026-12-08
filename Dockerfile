@@ -1,5 +1,7 @@
 # node:sqlite needs Node 22.5+; alpine keeps the image small.
 FROM node:24-alpine
+# Links the GHCR package to this repo so the workflow's token may push to it.
+LABEL org.opencontainers.image.source=https://github.com/ahmadfarismk/ITT626-MotoTrack
 
 ENV NODE_ENV=production \
     PORT=3000 \
